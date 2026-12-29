@@ -3,212 +3,452 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hello World - My Daily Planner</title>
+    <title>My Daily Planner</title>
     <style>
-        * {
-            box-sizing: border-box;
+        :root {
+            --primary: #665cf6;
+            --primary-dark: #5046dc;
+            --text: #20243a;
+            --muted: #7a8099;
+            --line: #ececf4;
+            --surface: rgba(255, 255, 255, 0.94);
+            --soft: #f1efff;
         }
+
+        * { box-sizing: border-box; }
 
         body {
             min-height: 100vh;
             margin: 0;
             display: grid;
             place-items: center;
-            background: #f3f4f6;
-            font-family: Arial, sans-serif;
-            color: #1f2937;
+            padding: 32px 16px;
+            background:
+                radial-gradient(circle at 15% 15%, #dfe7ff 0, transparent 28%),
+                radial-gradient(circle at 85% 80%, #e6dcff 0, transparent 30%),
+                #f6f7fb;
+            font-family: Inter, Arial, sans-serif;
+            color: var(--text);
+            transition: background 0.25s ease, color 0.25s ease;
         }
 
-        .container {
-            width: min(480px, calc(100% - 32px));
-            text-align: center;
+        body.dark {
+            --text: #f1f1fa;
+            --muted: #aaaac1;
+            --line: #35364a;
+            --surface: rgba(35, 36, 54, 0.96);
+            --soft: #343255;
+            background:
+                radial-gradient(circle at 15% 15%, #30345a 0, transparent 28%),
+                radial-gradient(circle at 85% 80%, #3d3158 0, transparent 30%),
+                #171826;
         }
+
+        .container { width: min(520px, 100%); }
 
         .hello-banner {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 24px;
+            gap: 16px;
+            margin-bottom: 18px;
         }
 
-        img {
-            width: 180px;
-            height: 180px;
+        .hello-banner img {
+            width: 92px;
+            height: 92px;
             object-fit: contain;
+            filter: drop-shadow(0 10px 12px rgba(78, 69, 160, 0.12));
         }
 
-        h1 {
+        .hello-banner h1 {
             margin: 0;
-            font-size: 48px;
-            color: #374151;
+            font-size: clamp(34px, 8vw, 48px);
+            line-height: 1;
+            letter-spacing: -2px;
         }
 
-        .todo-card {
-            margin-top: 24px;
-            padding: 20px;
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            text-align: left;
+        .planner-card {
+            overflow: hidden;
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(70, 62, 140, 0.14);
+            backdrop-filter: blur(12px);
         }
 
-        h2 {
-            margin: 0 0 16px;
+        .planner-header {
+            position: relative;
+            padding: 22px 24px 18px;
+            border-bottom: 1px solid var(--line);
+            background: linear-gradient(135deg, rgba(250, 250, 255, 0.8), rgba(243, 241, 255, 0.8));
             text-align: center;
-            font-size: 24px;
+        }
+
+        body.dark .planner-header {
+            background: linear-gradient(135deg, #292a40, #302e49);
+        }
+
+        .planner-header h2 {
+            margin: 0 0 6px;
+            font-size: 25px;
+            letter-spacing: -0.5px;
         }
 
         .planner-date {
-            margin: -8px 0 16px;
-            color: #6b7280;
-            text-align: center;
+            margin: 0;
+            color: var(--muted);
             font-size: 14px;
         }
 
-        .progress-section {
-            margin-bottom: 16px;
+        .theme-button {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            font-size: 18px;
         }
+
+        .progress-section { margin: 20px 24px 10px; }
 
         .progress-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 8px;
+            gap: 12px;
+            margin-bottom: 10px;
             font-size: 14px;
         }
 
-        .progress-header strong {
-            color: #4f46e5;
+        .progress-header strong { color: var(--primary); }
+
+        #progress-count {
+            color: var(--muted);
+            white-space: nowrap;
         }
 
         .progress-bar {
-            height: 8px;
+            height: 9px;
             overflow: hidden;
-            background: #e5e7eb;
+            background: #e9e8f2;
             border-radius: 999px;
         }
+
+        body.dark .progress-bar { background: #46475b; }
 
         .progress-fill {
             width: 0;
             height: 100%;
-            background: #4f46e5;
+            background: linear-gradient(90deg, var(--primary), #9a78ee);
             border-radius: 999px;
-            transition: width 0.3s ease;
+            transition: width 0.35s ease;
+        }
+
+        .add-form {
+            display: grid;
+            grid-template-columns: 112px 1fr auto;
+            gap: 8px;
+            margin: 14px 24px 6px;
+        }
+
+        .add-form input,
+        .add-form button,
+        .todo-actions button,
+        .theme-button {
+            border-radius: 10px;
+            font: inherit;
+        }
+
+        .add-form input {
+            min-width: 0;
+            height: 42px;
+            padding: 0 10px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .add-form input:focus {
+            outline: 2px solid rgba(102, 92, 246, 0.18);
+            border-color: var(--primary);
+        }
+
+        .add-form button {
+            border: 0;
+            padding: 0 15px;
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
         }
 
         #todo-list {
             list-style: none;
             margin: 0;
-            padding: 0;
+            padding: 4px 24px 8px;
         }
 
         .todo-item {
-            display: flex;
-            align-items: flex-start;
+            display: grid;
+            grid-template-columns: 22px 1fr 34px;
+            align-items: center;
             gap: 10px;
-            padding: 10px 0;
-            border-bottom: 1px solid #e5e7eb;
+            min-height: 58px;
+            border-bottom: 1px solid var(--line);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .todo-item:last-child { border-bottom: 0; }
+        .todo-item:hover { transform: translateX(3px); }
+
+        .todo-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            accent-color: var(--primary);
+            cursor: pointer;
         }
 
         .todo-item label {
-            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 12px;
             cursor: pointer;
-            line-height: 1.4;
-        }
-
-        .todo-item.done label {
-            color: #9ca3af;
-            text-decoration: line-through;
+            text-align: left;
+            line-height: 1.35;
         }
 
         .time {
-            display: inline-block;
-            min-width: 82px;
-            color: #4f46e5;
-            font-weight: bold;
+            min-width: 96px;
+            padding: 7px 9px;
+            background: var(--soft);
+            border-radius: 8px;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
         }
 
-        @media (max-width: 600px) {
-            .hello-banner {
+        .todo-item.done { opacity: 0.58; }
+        .todo-item.done label { text-decoration: line-through; color: var(--muted); }
+
+        .delete-button {
+            width: 34px;
+            height: 34px;
+            border: 0;
+            background: transparent;
+            color: #cc6a78;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .todo-actions {
+            display: flex;
+            justify-content: flex-end;
+            padding: 8px 24px 18px;
+        }
+
+        .reset-button {
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--muted);
+            padding: 9px 12px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        button { cursor: pointer; }
+
+        @media (max-width: 520px) {
+            body { align-items: start; padding-top: 20px; }
+            .hello-banner img { width: 74px; height: 74px; }
+            .hello-banner h1 { letter-spacing: -1px; }
+            .planner-card { border-radius: 20px; }
+
+            .add-form {
+                grid-template-columns: 1fr;
+                margin-left: 18px;
+                margin-right: 18px;
+            }
+
+            .add-form button { height: 42px; }
+            .progress-section { margin-left: 18px; margin-right: 18px; }
+            #todo-list { padding-left: 18px; padding-right: 18px; }
+
+            .todo-item {
+                grid-template-columns: 20px 1fr 34px;
+                padding: 7px 0;
+            }
+
+            .todo-item label {
                 flex-direction: column;
-                gap: 8px;
+                align-items: flex-start;
+                gap: 5px;
             }
 
-            img {
-                width: 140px;
-                height: 140px;
-            }
-
-            h1 {
-                font-size: 36px;
-            }
+            .time { min-width: 0; padding: 5px 8px; }
+            .todo-actions { padding-right: 18px; }
         }
     </style>
 </head>
 <body>
     <main class="container">
-        <div class="hello-banner">
+        <header class="hello-banner">
             <img src="https://media.tenor.com/ztDMimXwhsAAAAAe/hello.png" alt="Gambar hello">
             <h1>Hello World!</h1>
-        </div>
+        </header>
 
-        <section class="todo-card">
-            <h2>My Daily Planner</h2>
-            <p class="planner-date" id="planner-date"></p>
+        <section class="planner-card">
+            <div class="planner-header">
+                <h2>My Daily Planner</h2>
+                <p class="planner-date" id="planner-date"></p>
+                <button class="theme-button" id="theme-button" type="button" aria-label="Ganti tema">🌙</button>
+            </div>
 
             <div class="progress-section">
                 <div class="progress-header">
                     <strong>Progress Kegiatan</strong>
-                    <span id="progress-count">0/8 kegiatan selesai</span>
+                    <span id="progress-count">0/0 kegiatan selesai</span>
                 </div>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="progress-fill"></div>
-                </div>
+                <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
             </div>
 
-            <ul id="todo-list">
-                <li class="todo-item"><input type="checkbox"><label><span class="time">Jam 6 pagi</span> Sarapan</label></li>
-                <li class="todo-item"><input type="checkbox"><label><span class="time">Jam 8 pagi</span> Berangkat kerja</label></li>
-                <li class="todo-item"><input type="checkbox"><label><span class="time">Jam 9 pagi</span> Sampai kantor</label></li>
-                <li class="todo-item"><input type="checkbox"><label><span class="time">Jam 12 siang</span> Makan siang</label></li>
-                <li class="todo-item"><input type="checkbox"><label><span class="time">Jam 5 sore</span> Pulang kerja</label></li>
-                <li class="todo-item"><input type="checkbox"><label><span class="time">Jam 6 sore</span> Persiapan bootcamp</label></li>
-                <li class="todo-item"><input type="checkbox"><label><span class="time">Jam 7 malam</span> Mengikuti bootcamp di bimbing</label></li>
-                <li class="todo-item"><input type="checkbox"><label><span class="time">Jam 10 malam</span> Tidur</label></li>
-            </ul>
+            <form class="add-form" id="add-form">
+                <input id="time-input" type="text" placeholder="Waktu" aria-label="Waktu" required>
+                <input id="activity-input" type="text" placeholder="Nama kegiatan" aria-label="Nama kegiatan" required>
+                <button type="submit">Tambah</button>
+            </form>
+
+            <ul id="todo-list"></ul>
+
+            <div class="todo-actions">
+                <button class="reset-button" id="reset-button" type="button">Reset checklist</button>
+            </div>
         </section>
     </main>
 
     <script>
-        const checkboxes = document.querySelectorAll('.todo-item input[type="checkbox"]');
+        const list = document.getElementById('todo-list');
+        const form = document.getElementById('add-form');
+        const timeInput = document.getElementById('time-input');
+        const activityInput = document.getElementById('activity-input');
         const progressCount = document.getElementById('progress-count');
         const progressFill = document.getElementById('progress-fill');
+        const themeButton = document.getElementById('theme-button');
 
-        const dateElement = document.getElementById('planner-date');
-        const today = new Date();
-        dateElement.textContent = today.toLocaleDateString('id-ID', {
+        const defaultActivities = [
+            { time: 'Jam 6 pagi', activity: 'Sarapan', done: false },
+            { time: 'Jam 8 pagi', activity: 'Berangkat kerja', done: false },
+            { time: 'Jam 9 pagi', activity: 'Sampai kantor', done: false },
+            { time: 'Jam 12 siang', activity: 'Makan siang', done: false },
+            { time: 'Jam 5 sore', activity: 'Pulang kerja', done: false },
+            { time: 'Jam 6 sore', activity: 'Persiapan bootcamp', done: false },
+            { time: 'Jam 7 malam', activity: 'Mengikuti bootcamp di Bimbing', done: false },
+            { time: 'Jam 10 malam', activity: 'Tidur', done: false }
+        ];
+
+        const savedActivities = JSON.parse(localStorage.getItem('dailyPlannerActivities') || 'null');
+        let activities = savedActivities || defaultActivities;
+
+        document.getElementById('planner-date').textContent = new Date().toLocaleDateString('id-ID', {
             weekday: 'long',
             year: 'numeric',
             month: 'long',
             day: 'numeric'
         });
 
-        function updateProgress() {
-            const completed = document.querySelectorAll('.todo-item input[type="checkbox"]:checked').length;
-            const total = checkboxes.length;
+        function saveActivities() {
+            localStorage.setItem('dailyPlannerActivities', JSON.stringify(activities));
+        }
 
+        function updateProgress() {
+            const completed = activities.filter((item) => item.done).length;
+            const total = activities.length;
             progressCount.textContent = `${completed}/${total} kegiatan selesai`;
             progressFill.style.width = `${total ? (completed / total) * 100 : 0}%`;
         }
 
-        checkboxes.forEach((checkbox) => {
-            checkbox.addEventListener('change', () => {
-                checkbox.closest('.todo-item').classList.toggle('done', checkbox.checked);
-                updateProgress();
+        function renderActivities() {
+            list.innerHTML = '';
+
+            activities.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = `todo-item${item.done ? ' done' : ''}`;
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = item.done;
+                checkbox.setAttribute('aria-label', `Tandai ${item.activity} selesai`);
+
+                const label = document.createElement('label');
+                const time = document.createElement('span');
+                time.className = 'time';
+                time.textContent = item.time;
+                const activity = document.createElement('span');
+                activity.textContent = item.activity;
+                label.append(time, activity);
+
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'delete-button';
+                deleteButton.textContent = '×';
+                deleteButton.setAttribute('aria-label', `Hapus ${item.activity}`);
+
+                checkbox.addEventListener('change', () => {
+                    activities[index].done = checkbox.checked;
+                    li.classList.toggle('done', checkbox.checked);
+                    saveActivities();
+                    updateProgress();
+                });
+
+                deleteButton.addEventListener('click', () => {
+                    activities.splice(index, 1);
+                    saveActivities();
+                    renderActivities();
+                });
+
+                li.append(checkbox, label, deleteButton);
+                list.appendChild(li);
             });
+
+            updateProgress();
+        }
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            activities.push({
+                time: timeInput.value.trim(),
+                activity: activityInput.value.trim(),
+                done: false
+            });
+            saveActivities();
+            renderActivities();
+            form.reset();
+            timeInput.focus();
         });
 
-        updateProgress();
+        document.getElementById('reset-button').addEventListener('click', () => {
+            activities.forEach((item) => item.done = false);
+            saveActivities();
+            renderActivities();
+        });
+
+        function applyTheme(theme) {
+            const dark = theme === 'dark';
+            document.body.classList.toggle('dark', dark);
+            themeButton.textContent = dark ? '☀️' : '🌙';
+            localStorage.setItem('dailyPlannerTheme', theme);
+        }
+
+        themeButton.addEventListener('click', () => {
+            applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark');
+        });
+
+        applyTheme(localStorage.getItem('dailyPlannerTheme') || 'light');
+        renderActivities();
     </script>
 </body>
 </html>
